@@ -27,8 +27,7 @@ Sections, in order, one component each under `components/site/`:
 - **Work** (`#work`): where the pattern applies, as a table, plus four figures.
 - **FitCheck** (`#fit`): the five-question "Is AI right for your workflow?"
   check, promoted to its own section. Posts to `app/api/qualify`.
-- **Contact** (`#contact`): the engagement form (Formspree, or a `mailto:`
-  fallback).
+- **Contact** (`#contact`): sends inquiries through the server-side contact route to hello@novariclabs.com.
 - **Footer**.
 
 Plus **Ask Novaric**, the floating chat widget with streaming Claude responses
@@ -57,7 +56,7 @@ Then edit `.env.local`:
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Yes (for AI features) | Powers the chat widget and the fit check. Get one at [console.anthropic.com](https://console.anthropic.com). |
 | `ANTHROPIC_MODEL` | No | Override the model. Defaults to `claude-opus-5`. Keep any override undated — a dated snapshot ID will eventually be retired and take both AI features down. |
-| `NEXT_PUBLIC_FORMSPREE_ID` | No | Formspree form ID for the contact form. If unset, the form falls back to a prefilled `mailto:` to hello@novariclabs.com. |
+| `RESEND_API_KEY` | For contact | Server-only key for the verified forms.novariclabs.com sender. Never prefix with NEXT_PUBLIC_. |
 
 The site runs fine without an API key. The chat widget and the fit check
 degrade gracefully and point visitors to email.
@@ -80,8 +79,7 @@ npm run build && npm start
 
 1. Push this repo to GitHub.
 2. Import it at [vercel.com/new](https://vercel.com/new).
-3. Add `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`,
-   `NEXT_PUBLIC_FORMSPREE_ID`) under **Project → Settings → Environment Variables**.
+3. Add `ANTHROPIC_API_KEY` and `RESEND_API_KEY` (optionally `ANTHROPIC_MODEL`) under **Project → Settings → Environment Variables**.
 4. Deploy.
 
 ## Project structure
@@ -90,6 +88,7 @@ npm run build && npm start
 app/
   layout.tsx            # fonts, metadata, skip link
   page.tsx              # assembles the page
+  api/contact/route.ts  # fixed recipient and validated reply address
   globals.css           # tokens + the site stylesheet
   icon.svg              # favicon (navy tile + gold star)
   api/

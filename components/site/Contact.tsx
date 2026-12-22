@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 
 const EMAIL = "hello@novariclabs.com";
-const FORMSPREE_ID = process.env.NEXT_PUBLIC_FORMSPREE_ID;
 
 type Fields = {
   name: string;
@@ -29,10 +28,6 @@ function validate(f: Fields): Errors {
   return e;
 }
 
-/**
- * The contact form. Same fields and the same Formspree / mailto fallback as
- * before; the guarded switch and the three mailto path cards are gone.
- */
 export default function Contact() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -51,35 +46,28 @@ export default function Contact() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    // No Formspree configured → fall back to a prefilled mailto.
-    if (!FORMSPREE_ID) {
-      const subject = encodeURIComponent(
-        `New inquiry from ${fields.name}${fields.company ? ` (${fields.company})` : ""}`,
-      );
-      const body = encodeURIComponent(
-        `Name: ${fields.name}\nCompany: ${fields.company}\nEmail: ${fields.email}\n\n${fields.message}`,
-      );
-      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-      setStatus("done");
-      return;
-    }
-
+    if (status === "sending") return;
+    const website = new FormData(e.currentTarget as HTMLFormElement).get(
+      "website",
+    );
     setStatus("sending");
     try {
-      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          website,
           name: fields.name,
           company: fields.company,
           email: fields.email,
           message: fields.message,
         }),
       });
-      if (!res.ok) throw new Error("Form submission failed");
+      if (!res.ok || !(await res.json()).ok)
+        throw new Error("Form submission failed");
       setStatus("done");
       setFields(EMPTY);
     } catch {
@@ -107,25 +95,11 @@ export default function Contact() {
 
         {status === "done" ? (
           <div className="form-done" role="status">
-            <h3>
-              {FORMSPREE_ID
-                ? "Thanks, we received your message."
-                : "Send the draft in your email app."}
-            </h3>
+            <h3>Thanks for reaching out.</h3>
             <p>
-              {FORMSPREE_ID
-                ? "We'll be in touch shortly. If it's urgent, email us directly at "
-                : "If your email app didn’t open, contact us at "}
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              Your inquiry has been sent. We’ll reply to the email address you
+              provided.
             </p>
-            {!FORMSPREE_ID && (
-              <button
-                className="mt-4 underline"
-                onClick={() => setStatus("idle")}
-              >
-                Edit or copy your message
-              </button>
-            )}
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate className="contact-form">
@@ -136,6 +110,7 @@ export default function Contact() {
                 </label>
                 <input
                   id="name"
+                  maxLength={100}
                   type="text"
                   autoComplete="name"
                   value={fields.name}
@@ -156,6 +131,7 @@ export default function Contact() {
                 </label>
                 <input
                   id="company"
+                  maxLength={160}
                   type="text"
                   autoComplete="organization"
                   value={fields.company}
@@ -171,6 +147,7 @@ export default function Contact() {
               </label>
               <input
                 id="email"
+                maxLength={254}
                 type="email"
                 autoComplete="email"
                 value={fields.email}
@@ -191,6 +168,7 @@ export default function Contact() {
               </label>
               <textarea
                 id="message"
+                maxLength={5000}
                 rows={5}
                 value={fields.message}
                 onChange={(e) => update("message", e.target.value)}
@@ -204,26 +182,26 @@ export default function Contact() {
               )}
             </div>
 
-            {!FORMSPREE_ID && (
-              <p className="mb-3 text-base">
-                Review and send your message in your email app.
-              </p>
-            )}
+            <input
+              hidden
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             <div className="submit">
               <button
                 type="submit"
                 className="btn fill"
                 disabled={status === "sending"}
               >
-                {status === "sending"
-                  ? "Sending…"
-                  : FORMSPREE_ID
-                    ? "Send inquiry"
-                    : "Open email draft"}
+                {status === "sending" ? "Sending…" : "Send inquiry"}
               </button>
               {status === "error" && (
                 <span className="err" role="alert">
-                  Send failed. Try again, or email {EMAIL}.
+                  We couldn’t confirm delivery. Your message is still here.
+                  Please try again or email {EMAIL}.
                 </span>
               )}
             </div>
