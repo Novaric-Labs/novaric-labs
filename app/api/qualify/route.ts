@@ -19,7 +19,7 @@ ${NOVARIC_CONTEXT}
 Output rules:
 - Write 2-3 short paragraphs of plain prose. No headings, no bullet lists, no markdown.
 - Be honest. If their situation suggests they should wait, clean up data first, or start small, say so. Do not oversell.
-- Name a realistic starting point: which workflow to begin with and what the first eight weeks would look like. Frame it as enablement (their team ends up running it), not as outsourcing.
+- Name a realistic starting point: which workflow to begin with and what the first eight weeks would look like. Suggest custom software if it fits better than AI. Include a concrete measure to compare before and after. Explain optional ongoing support when relevant.
 - Address the reader as "you". Be specific to their answers — reference their industry, pain point, and stack.
 - Avoid the words "cutting-edge", "revolutionary", "game-changing", "unlock", and "leverage".
 - End with a concrete, low-pressure next step (e.g. a scoping conversation), referencing the contact form or hello@novariclabs.com.`;

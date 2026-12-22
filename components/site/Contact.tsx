@@ -24,7 +24,8 @@ function validate(f: Fields): Errors {
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
     e.email = "That email doesn't look right.";
   }
-  if (!f.message.trim()) e.message = "Tell us a little about what you're working on.";
+  if (!f.message.trim())
+    e.message = "Tell us a little about what you're working on.";
   return e;
 }
 
@@ -35,7 +36,9 @@ function validate(f: Fields): Errors {
 export default function Contact() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
+    "idle",
+  );
 
   function update(key: keyof Fields, value: string) {
     setFields((f) => ({ ...f, [key]: value }));
@@ -51,10 +54,10 @@ export default function Contact() {
     // No Formspree configured → fall back to a prefilled mailto.
     if (!FORMSPREE_ID) {
       const subject = encodeURIComponent(
-        `New inquiry from ${fields.name}${fields.company ? ` (${fields.company})` : ""}`
+        `New inquiry from ${fields.name}${fields.company ? ` (${fields.company})` : ""}`,
       );
       const body = encodeURIComponent(
-        `Name: ${fields.name}\nCompany: ${fields.company}\nEmail: ${fields.email}\n\n${fields.message}`
+        `Name: ${fields.name}\nCompany: ${fields.company}\nEmail: ${fields.email}\n\n${fields.message}`,
       );
       window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
       setStatus("done");
@@ -65,7 +68,10 @@ export default function Contact() {
     try {
       const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
         method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           name: fields.name,
           company: fields.company,
@@ -83,32 +89,43 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contact">
-      <div className="wrap grid">
+      <div className="wrap split">
         <div className="head">
-          <span className="mono">04 / Contact</span>
-          <h2 style={{ marginTop: 16 }}>
-            Tell us about the workflow that&apos;s costing you the most.
-          </h2>
+          <h2>What do you want to build or improve?</h2>
           <p>
-            A straight answer on whether, and how, AI fits. A fixed-price scope
-            if it does. Founding engagements in Q4 2026 get priority on our
-            engineers&apos; calendars.
+            Tell us about your business, where you’re based and what you’d like
+            to change. We’ll follow up to discuss your project or arrange an
+            on-site visit.
           </p>
           <p className="email">
-            Prefer email? <a className="ul" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            Prefer email?{" "}
+            <a className="ul" href={`mailto:${EMAIL}`}>
+              {EMAIL}
+            </a>
           </p>
         </div>
 
         {status === "done" ? (
           <div className="form-done" role="status">
-            <span className="mono">Received</span>
-            <h3>Thanks. We&apos;ve got it.</h3>
+            <h3>
+              {FORMSPREE_ID
+                ? "Thanks, we received your message."
+                : "Send the draft in your email app."}
+            </h3>
             <p>
               {FORMSPREE_ID
                 ? "We'll be in touch shortly. If it's urgent, email us directly at "
-                : "Your email client should be open. If it didn't, reach us directly at "}
+                : "If your email app didn’t open, contact us at "}
               <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
             </p>
+            {!FORMSPREE_ID && (
+              <button
+                className="mt-4 underline"
+                onClick={() => setStatus("idle")}
+              >
+                Edit or copy your message
+              </button>
+            )}
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate className="contact-form">
@@ -143,7 +160,7 @@ export default function Contact() {
                   autoComplete="organization"
                   value={fields.company}
                   onChange={(e) => update("company", e.target.value)}
-                  placeholder="Acme Property Group"
+                  placeholder="Acme Services"
                 />
               </div>
             </div>
@@ -159,7 +176,7 @@ export default function Contact() {
                 value={fields.email}
                 onChange={(e) => update("email", e.target.value)}
                 aria-invalid={!!errors.email}
-                placeholder="jordan@acme.com"
+                placeholder="jordan@example.com"
               />
               {errors.email && (
                 <span className="err" role="alert">
@@ -178,7 +195,7 @@ export default function Contact() {
                 value={fields.message}
                 onChange={(e) => update("message", e.target.value)}
                 aria-invalid={!!errors.message}
-                placeholder="The workflow that's eating the most time, the systems it lives in, and what 'fixed' would look like."
+                placeholder="We track quotes in three inboxes and need an easier way to follow up."
               />
               {errors.message && (
                 <span className="err" role="alert">
@@ -187,9 +204,22 @@ export default function Contact() {
               )}
             </div>
 
+            {!FORMSPREE_ID && (
+              <p className="mb-3 text-base">
+                Review and send your message in your email app.
+              </p>
+            )}
             <div className="submit">
-              <button type="submit" className="btn fill" disabled={status === "sending"}>
-                {status === "sending" ? "Sending…" : "Send it over"}
+              <button
+                type="submit"
+                className="btn fill"
+                disabled={status === "sending"}
+              >
+                {status === "sending"
+                  ? "Sending…"
+                  : FORMSPREE_ID
+                    ? "Send inquiry"
+                    : "Open email draft"}
               </button>
               {status === "error" && (
                 <span className="err" role="alert">

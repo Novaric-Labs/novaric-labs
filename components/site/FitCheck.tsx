@@ -34,27 +34,27 @@ const STEPS: Step[] = [
   },
   {
     key: "teamSize",
-    question: "How big is the team this would touch?",
-    helper: "The people whose work the automation would affect.",
+    question: "How many people do this work?",
+    helper: "Include anyone involved in the task.",
     options: ["Just me / under 5", "5–25", "25–100", "100–500", "500+"],
   },
   {
     key: "painPoint",
-    question: "What's the biggest operational pain point?",
-    helper: "Be specific. The more concrete, the better the read.",
+    question: "What task slows your team down?",
+    helper: "Describe an example and what you want to improve.",
     placeholder:
-      "e.g. Maintenance requests come in by email and get manually sorted, routed to vendors, and followed up on. It eats two FTEs and things slip.",
+      "We copy orders from email into spreadsheets and sometimes miss an item.",
   },
   {
     key: "stack",
     question: "What software do you run today?",
-    helper: "The tools this workflow lives in.",
+    helper: "List the tools you use for this task.",
     placeholder: "e.g. AppFolio, Gmail, Slack, a few spreadsheets, QuickBooks",
   },
   {
     key: "readiness",
-    question: "How documented and repeatable is the process today?",
-    helper: "An honest read helps us scope realistically.",
+    question: "Does everyone follow the same steps?",
+    helper: "Choose the closest description.",
     options: [
       "It's all in people's heads",
       "Loosely documented",
@@ -104,10 +104,14 @@ export default function FitCheck() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Request failed");
+      if (!data.assessment?.trim())
+        throw new Error("Please try again or contact us directly.");
       setResult(data.assessment);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Something went wrong. Please try again."
+        e instanceof Error
+          ? e.message
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -125,18 +129,18 @@ export default function FitCheck() {
   return (
     <section className="fit" id="fit">
       <div className="wrap">
-        <span className="mono" style={{ display: "block", marginBottom: 24 }}>
-          03 / Fit check · Free · No email required
-        </span>
-        <h2>Is AI right for your workflow?</h2>
+        <h2>Could AI help with this task?</h2>
         <p>
-          Five questions, one candid read. We&apos;ll tell you to wait if you
-          should wait. Your answers go to Claude for a one-time assessment and
-          nothing is stored.
+          Answer five questions for a free suggestion. No email required.
+          Claude, an AI service, reviews your answers. Leave out private or
+          customer information.
         </p>
-
         {!started && !result && (
-          <button type="button" className="btn fill" onClick={() => setStarted(true)}>
+          <button
+            type="button"
+            className="btn fill"
+            onClick={() => setStarted(true)}
+          >
             Start the fit check
           </button>
         )}
@@ -208,7 +212,7 @@ export default function FitCheck() {
                   onClick={submit}
                   disabled={!canAdvance || loading}
                 >
-                  {loading ? "Reading…" : "Get my read"}
+                  {loading ? "Reading…" : "See my results"}
                 </button>
               ) : (
                 <button
@@ -226,8 +230,8 @@ export default function FitCheck() {
 
         {result && (
           <div className="fit-panel">
-            <span className="mono">Your read</span>
-            <div className="out thin-scroll">
+            <span className="mono">Your AI fit check</span>
+            <div role="status" className="out thin-scroll">
               {result.split(/\n\n+/).map((para, i) => (
                 <p key={i}>{para}</p>
               ))}

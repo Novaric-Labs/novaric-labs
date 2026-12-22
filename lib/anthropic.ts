@@ -45,7 +45,7 @@ export function hasApiKey(): boolean {
 }
 
 /** Shared context about Novaric Labs, reused across both AI features. */
-export const NOVARIC_CONTEXT = `Novaric Labs is a small engineering team headquartered in Charlotte, NC. Its core offer is AI enablement for operations teams: a senior engineer embeds with the people doing the work, builds AI into the tools the client already runs, and leaves behind systems the client's own people operate and extend — not a deck and a demo. Automation and a small product incubator sit underneath that offer; enablement is the lead.
+export const NOVARIC_CONTEXT = `Novaric Labs is a small engineering team headquartered in Charlotte, NC. It builds custom software and provides AI enablement for local businesses. The team visits on site, builds apps and integrations, trains staff, and offers ongoing software support. Recommend ordinary software when AI would add little value. Use plain language for busy business owners.
 
 What AI enablement means at Novaric:
 - Find the workflow worth fixing: an engineer sits with the people doing the job, maps the real flow including the workarounds, and gives a straight answer on whether AI fits. If the client should wait, clean up data first, or start smaller, Novaric says so.
@@ -68,4 +68,4 @@ Principles:
 - Integrate, don't replace. AI goes into the systems the client already runs; no migration nobody asked for.
 - The client owns what gets built: code, prompts, evaluations, runbook.
 
-Timing and contact: founding engagements in Q4 2026 get priority on engineer calendars. Prospective clients can take the free five-question fit check on the site (no email required), use the contact form, or email hello@novariclabs.com.`;
+Timing and contact: Prospective clients can take the free five-question fit check on the site (no email required), use the contact form, or email hello@novariclabs.com.`;

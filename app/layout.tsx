@@ -1,26 +1,10 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
-const grotesk = Space_Grotesk({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-grotesk",
-  weight: ["400", "500", "700"],
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-mono",
-  weight: ["400", "500"],
-});
-
 const siteUrl = "https://novariclabs.ai";
 
-const TITLE = "Novaric Labs — AI enablement for operations teams";
+const TITLE = "Custom Software & AI Enablement in Charlotte | Novaric Labs";
 const DESCRIPTION =
-  "Novaric Labs helps operations teams actually use AI. A senior engineer embeds with your team in Charlotte, NC or on site, builds AI into the tools you already run, and leaves your people able to keep it going.";
+  "We visit Charlotte businesses, build custom apps, connect AI to everyday tools and train teams to save time and reduce errors.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,7 +17,7 @@ export const metadata: Metadata = {
     "AI enablement",
     "AI adoption",
     "operations automation",
-    "embedded engineering",
+    "custom software development",
     "Charlotte NC",
     "property management automation",
     "Novaric Labs",
@@ -59,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${grotesk.variable} ${mono.variable}`}>
+    <html lang="en">
       <body>
         <a
           href="#main"

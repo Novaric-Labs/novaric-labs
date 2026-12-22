@@ -8,11 +8,11 @@ type Msg = { role: "user" | "assistant"; content: string };
 const GREETING: Msg = {
   role: "assistant",
   content:
-    "Hi, I'm the Novaric assistant. Ask me how we help teams actually use AI, what the first eight weeks look like, or whether your workflow is a fit.",
+    "Hi, I'm the Novaric assistant. Ask me about custom apps, AI training or ongoing help for your team.",
 };
 
 const SUGGESTIONS = [
-  "How would you help my team actually use AI?",
+  "Can you build a custom app for my business?",
   "What do the first eight weeks look like?",
   "Who ends up running what you build?",
 ];
