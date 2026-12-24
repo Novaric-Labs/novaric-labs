@@ -20,7 +20,7 @@ function validate(f: Fields): Errors {
   if (!f.name.trim()) e.name = "Please add your name.";
   if (!f.email.trim()) {
     e.email = "Please add your email.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) {
+  } else if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(f.email.trim())) {
     e.email = "That email doesn't look right.";
   }
   if (!f.message.trim())
@@ -190,6 +190,10 @@ export default function Contact() {
               autoComplete="off"
               aria-hidden="true"
             />
+            <p className="mb-4 text-sm">
+              We use Resend to email your inquiry to our team. Please leave out
+              passwords and private customer details.
+            </p>
             <div className="submit">
               <button
                 type="submit"
