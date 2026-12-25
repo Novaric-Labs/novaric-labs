@@ -6,7 +6,13 @@ const sender = "Novaric Labs <website@forms.novariclabs.com>";
 
 async function sendMessage(
   key: string,
-  message: { to: string[]; reply_to: string; subject: string; text: string },
+  message: {
+    to: string[];
+    reply_to: string;
+    subject: string;
+    text: string;
+    html?: string;
+  },
   confirmationFor?: string,
 ): Promise<string | null> {
   const result = await fetch("https://api.resend.com/emails", {
@@ -102,11 +108,13 @@ export async function POST(req: Request) {
         to: [email],
         reply_to: inbox,
         subject: "We received your inquiry at Novaric Labs",
+        html: confirmationHtml,
         text: [
-          "Thanks for reaching out to Novaric Labs!",
+          "Thanks for reaching out.",
           "We received your inquiry. Our team will review your message and be in touch soon.",
-          "If you’d like to add anything, just reply to this email.",
+          "Want to add a detail or ask a question? Just reply to this email. It goes straight to our team.",
           "The Novaric Labs team",
+          "Charlotte, NC | https://www.novariclabs.ai/ | hello@novariclabs.com",
         ].join("\n\n"),
       },
       inquiryId,
@@ -117,3 +125,41 @@ export async function POST(req: Request) {
   }
   return Response.json({ ok: true });
 }
+
+// Static HTML only. Never interpolate visitor input into this email.
+const confirmationHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>We received your inquiry at Novaric Labs</title>
+<style>
+@media screen and (max-width:480px) {
+  .copy { padding: 28px 22px !important; }
+  .shell { padding: 12px 6px !important; }
+  .headline { font-size: 32px !important; line-height: 37px !important; }
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#edf4f5;color:#102f45">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">Our team will review your message and be in touch soon.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#edf4f5">
+<tr><td align="center" class="shell" style="padding:32px 12px">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fffef9" style="max-width:600px;border-radius:16px;overflow:hidden">
+<tr><td bgcolor="#e1f5fb" style="border-bottom:4px solid #ffce50">
+<a href="https://www.novariclabs.ai/" style="color:#102f45;text-decoration:none">
+<img src="https://www.novariclabs.ai/novaric-email-charlotte.png" width="600" alt="Novaric Labs" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:bold 25px 'Trebuchet MS',Arial,sans-serif;color:#102f45">
+</a></td></tr>
+<tr><td align="left" class="copy" style="padding:38px 40px 36px;font:17px/27px 'Segoe UI',Arial,sans-serif;color:#102f45">
+<h1 class="headline" style="margin:0 0 20px;font:normal 40px/46px Georgia,serif;letter-spacing:-1px;color:#102f45">Thanks for reaching&nbsp;out.</h1>
+<p style="margin:0 0 18px">We received your inquiry. Our team will review your message and be in touch soon.</p>
+<p style="margin:0 0 26px">Want to add a detail or ask a question? Just reply to this email. It goes straight to our team.</p>
+<p style="margin:0;color:#00695f;font-weight:bold">The Novaric Labs team</p>
+</td></tr>
+<tr><td align="center" bgcolor="#102f45" style="padding:21px 16px;font:15px/24px 'Segoe UI',Arial,sans-serif;color:#fffef9">
+Charlotte, NC &nbsp; &middot; &nbsp; <a style="color:#ffce50;text-decoration:underline" href="https://www.novariclabs.ai/">novariclabs.ai</a><br>
+<a style="color:#e1f5fb;text-decoration:none" href="mailto:hello@novariclabs.com">hello@novariclabs.com</a>
+</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
